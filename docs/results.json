@@ -1,0 +1,141 @@
+{
+  "sha256": "b4365ce564f0168bf093b3aa328dd044e99e6c99361a228d28196e6f6023cd4e",
+  "size": 16777216,
+  "cluster_size": 2048,
+  "allocated": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    13,
+    14,
+    15
+  ],
+  "files": [
+    {
+      "path": "README.TXT",
+      "size": 61,
+      "created": "2026-09-01 09:02",
+      "modified": "2026-09-01 09:02",
+      "clusters": [
+        2
+      ],
+      "deleted": false,
+      "state": "live",
+      "sha256": "000c403962afc1ed4229e9b147ed07e2eb44d2c8ed9e9bdbfb19449ad9d28848",
+      "really": null,
+      "contains": []
+    },
+    {
+      "path": "_LIENTS.CSV",
+      "size": 222,
+      "created": "2026-09-14 18:41",
+      "modified": "2026-09-14 18:41",
+      "clusters": [
+        11
+      ],
+      "deleted": true,
+      "state": "recovered",
+      "sha256": "ab5e1d649d9073ef09dfcee830838774c5a37e6eb77bec3480d9974dfbe63a1b",
+      "really": null,
+      "contains": []
+    },
+    {
+      "path": "_OTES.TXT",
+      "size": 96,
+      "created": "2026-09-14 18:52",
+      "modified": "2026-09-14 18:52",
+      "clusters": [
+        12
+      ],
+      "deleted": true,
+      "state": "recovered",
+      "sha256": "c752d6ecc9b662143ed227970dbcc63a279ef07e5c3aacbec42accfed6bc9420",
+      "really": null,
+      "contains": []
+    },
+    {
+      "path": "PHOTOS/SUNSET.PNG",
+      "size": 12420,
+      "created": "2026-09-02 12:11",
+      "modified": "2026-09-02 12:11",
+      "clusters": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "deleted": false,
+      "state": "live",
+      "sha256": "0fba130d2276eff312faab72fe58f386cf610f7fb42cc06344fc4a67bd47cfc1",
+      "really": null,
+      "contains": []
+    },
+    {
+      "path": "PHOTOS/HOLIDAY.JPG",
+      "size": 350,
+      "created": "2026-09-14 18:47",
+      "modified": "2026-09-14 18:47",
+      "clusters": [
+        13
+      ],
+      "deleted": false,
+      "state": "live",
+      "sha256": "872ff1d5e64261e7e8d7a63d3463fe87d6bf8f5588285b226a24ea6ecc4d92e1",
+      "really": "ZIP archive",
+      "contains": [
+        {
+          "name": "client_list.csv",
+          "sha256": "ab5e1d649d9073ef09dfcee830838774c5a37e6eb77bec3480d9974dfbe63a1b"
+        }
+      ]
+    },
+    {
+      "path": "_RAFT.TXT",
+      "size": 3000,
+      "created": "2026-09-05 15:20",
+      "modified": "2026-09-05 15:20",
+      "clusters": [
+        14,
+        15
+      ],
+      "deleted": true,
+      "state": "overwritten",
+      "sha256": null,
+      "really": null,
+      "contains": []
+    },
+    {
+      "path": "TODO.TXT",
+      "size": 3280,
+      "created": "2026-09-10 17:33",
+      "modified": "2026-09-10 17:33",
+      "clusters": [
+        14,
+        15
+      ],
+      "deleted": false,
+      "state": "live",
+      "sha256": "a20f379cdf00c63060eab1a9d7f6527921714103cd9235d2ac7b6506ea813881",
+      "really": null,
+      "contains": []
+    }
+  ],
+  "identical": [
+    {
+      "sha256": "ab5e1d649d9073ef09dfcee830838774c5a37e6eb77bec3480d9974dfbe63a1b",
+      "paths": [
+        "_LIENTS.CSV",
+        "PHOTOS/HOLIDAY.JPG > client_list.csv"
+      ]
+    }
+  ]
+}
