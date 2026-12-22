@@ -11,6 +11,7 @@ import sys
 import zipfile
 import zlib
 from datetime import datetime
+from pathlib import Path
 
 SECTOR = 512
 SECTORS_PER_CLUSTER = 4
@@ -23,6 +24,7 @@ RESERVED = 1
 ROOT_START = (RESERVED + FATS * FAT_SECTORS) * SECTOR
 DATA_START = ROOT_START + ROOT_ENTRIES * 32
 END = 0xFFFF
+USED = DATA_START + 14 * CLUSTER  # everything after this is empty
 
 CLIENTS = (
     "client,contact,contract_value\r\n"
@@ -171,5 +173,7 @@ if __name__ == "__main__":
     image = build()
     with open(path, "wb") as f:
         f.write(image)
+    # The web page only needs the part with data in it.
+    (Path(__file__).parent / "docs" / "disk.bin").write_bytes(image[:USED])
     print(f"{path}: {len(image):,} bytes")
     print(f"SHA-256: {hashlib.sha256(image).hexdigest()}")

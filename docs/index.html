@@ -4,19 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>USB Forensics</title>
-<meta name="description" content="A made-up forensics case: a USB stick, a deleted client list, and a photo that isn't a photo.">
+<meta name="description" content="Play detective: dig through the raw bytes of a USB stick and work out what someone tried to hide.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist+Mono&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="game.css">
 <style>
-.map{padding:22px}
-.cells{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;transform:skewX(-8deg);padding:0 12px}
-.cells i{aspect-ratio:1;border:1px solid var(--line);border-radius:3px;background:rgba(5,11,9,.5);transition:transform .2s}
-.live{background:#28584a!important}.recovered{background:var(--mint)!important}.overwritten{background:var(--red)!important}.folder{background:#33463f!important}
-.cells i.on{outline:2px solid #fff;outline-offset:1px;transform:scale(1.12)}
-.key{display:flex;flex-wrap:wrap;gap:8px 20px;margin:20px 0 0;padding:0;list-style:none;font-size:14px;color:var(--soft)}
-.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:8px}
 .evidence{display:grid;grid-template-columns:1.2fr 1fr}
 .files{list-style:none;margin:0;padding:10px}
 .files button{width:100%;font:15px var(--mono);color:inherit;background:none;border:0;border-radius:8px;padding:12px 16px;display:flex;justify-content:space-between;gap:16px;text-align:left;cursor:pointer;overflow-wrap:anywhere}
@@ -30,30 +24,46 @@ dl{margin:0;display:grid;gap:3px}dt{color:var(--soft);font-size:14px}dd{margin:0
 .time time{font:15px/1.6 var(--mono);color:#465a52}.time p{margin:4px 0 0;color:#465a52}
 .autopsy{columns:2;column-gap:64px;padding-left:20px;margin:0 0 36px;color:#c3d6cd}.autopsy li{break-inside:avoid;margin-bottom:14px;padding-left:6px}.autopsy li::marker{color:var(--mint)}
 @media(max-width:860px){.evidence{grid-template-columns:1fr}.detail{border-left:0;border-top:1px solid var(--line);padding:24px}.autopsy{columns:1}.time li{grid-template-columns:1fr;gap:4px}}
-@media(prefers-reduced-motion:reduce){.cells i{transition:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
   <a class="brand" href="#top">USB Forensics</a>
-  <nav aria-label="Sections"><a href="#evidence">Evidence</a><a href="#story">What happened</a><a href="#autopsy">Autopsy</a></nav>
+  <nav aria-label="Sections"><a href="#case">The case</a><a href="#autopsy">Autopsy</a></nav>
   <a class="btn" href="https://github.com/v-bajpai/usb-forensics">View code</a>
 </div></header>
 <main id="top">
   <div class="hero"><div class="wrap">
     <div>
-      <h1>Deleted files <span class="g">leave traces</span></h1>
-      <p>A USB stick turns up on a desk with some photos and a to-do list. Look closer and there's a deleted client list, and a photo that isn't a photo.</p>
-      <div class="row"><a class="btn" href="#evidence">See the evidence</a><a class="btn line" href="#autopsy">Work the case</a></div>
+      <h1>Someone tried to <span class="g">hide something</span></h1>
+      <p>A USB stick turns up on a desk. It looks harmless: a to-do list and a couple of photos. The raw bytes tell a different story.</p>
+      <div class="row"><a class="btn" href="#case">Open the case</a><a class="btn line" href="#autopsy">Use Autopsy instead</a></div>
     </div>
-    <div class="map" role="img" aria-label="Map of the first 48 blocks of the disk, colored by what's in each one">
-      <div class="cells" id="cells"></div>
-      <ul class="key"><li><i class="live"></i>File</li><li><i class="folder"></i>Folder</li><li><i class="recovered"></i>Deleted, recovered</li><li><i class="overwritten"></i>Deleted, overwritten</li></ul>
-    </div>
+    <div class="wall" id="wall" aria-hidden="true"></div>
   </div></div>
 
+  <section id="case"><div class="wrap">
+    <h2>You're the investigator</h2>
+    <p class="lead">These are the USB's real bytes. Follow the clues and work out what happened. You don't need any experience.</p>
+    <div class="panel game" id="game">
+      <div class="side">
+        <div class="brief"><p class="count" id="count">Loading the disk</p><h3 id="title"></h3><div id="brief"></div>
+          <button class="btn line small" id="hint" type="button">Get a hint</button><p id="hinttext" hidden></p></div>
+        <div class="disk"><h4>Disk blocks</h4><div class="cells" id="cells" role="group" aria-label="Disk blocks"></div></div>
+      </div>
+      <div class="desk">
+        <div class="where"><b id="where"></b><button class="btn line small" id="list" type="button">File list</button></div>
+        <div class="hex" id="hex" role="group" aria-label="Raw bytes. Use the arrow keys to move and Enter to pick one."></div>
+        <div class="talk"><p id="inspect">Pick a byte to see what it is.</p><div id="reply" role="status"></div></div>
+      </div>
+      <div class="board"><h4>Evidence</h4><ol id="board"><li class="none">Nothing yet</li></ol></div>
+    </div>
+    <p class="skip" id="skip"><button type="button" id="answers">Show me the answers</button></p>
+  </div></section>
+
+  <div id="solved" hidden>
   <section id="evidence"><div class="wrap">
-    <h2>Files on the stick</h2>
+    <h2>Every file on the stick</h2>
     <p class="lead" id="note">Pick a file to see what was found. FAT16 drops the first letter of a deleted file's name, so it shows as an underscore.</p>
     <div class="panel evidence"><ul class="files" id="files"></ul><div class="detail" id="detail" aria-live="polite"></div></div>
   </div></section>
@@ -67,6 +77,8 @@ dl{margin:0;display:grid;gap:3px}dt{color:var(--soft);font-size:14px}dd{margin:0
       <li><time>Unknown</time><div><h3>The files are deleted</h3><p>FAT16 doesn't record when, or by whom. The evidence shows what happened to the files, not who did it.</p></div></li>
     </ol>
   </div></section>
+
+  </div>
 
   <section id="autopsy"><div class="wrap">
     <h2>Work the case in Autopsy</h2>
@@ -86,27 +98,6 @@ python3 analyze.py usb.img --recover recovered</code></pre></div>
   </div></section>
 </main>
 <footer><div class="wrap"><span>Built by <a href="https://v-bajpai.github.io">Vedika Bajpai</a>. The case and everyone in it are made up.</span></div></footer>
-<script>
-const $=id=>document.getElementById(id),el=(t,text,c)=>{const e=document.createElement(t);if(text!=null)e.textContent=text;if(c)e.className=c;return e};
-const LABEL={live:"File",recovered:"Recovered",overwritten:"Overwritten"},CELLS=48;
-fetch("results.json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
-  const owner={};
-  d.allocated.forEach(n=>owner[n]="folder");
-  d.files.forEach(f=>f.clusters.forEach(n=>{if(owner[n]!=="overwritten")owner[n]=f.state}));
-  const cells=[];for(let n=2;n<CELLS+2;n++){const c=el("i",null,owner[n]);cells[n]=c;$("cells").append(c)}
-  const same=p=>{const m=d.identical.find(m=>m.paths.some(x=>x===p||x.startsWith(p+" > ")));return m&&m.paths.find(x=>x!==p&&!x.startsWith(p+" > "))};
-  const say=f=>{const m=same(f.path);
-    if(f.state==="overwritten")return "Deleted, and its space was then used by another file. Only the name, size and times are left.";
-    if(f.really)return `The name says photo, but the first bytes say ${f.really}. Inside is ${f.contains.map(c=>c.name).join(", ")}${m?`, identical to ${m}`:""}.`;
-    if(f.state==="recovered")return `Deleted, but every byte was still on the disk.${m?` Identical to ${m.split(" > ").reverse().join(", hidden inside ")}.`:""}`;
-    return "Nothing unusual. The contents match the file's name."};
-  const show=i=>{const f=d.files[i];[...$("files").children].forEach((li,k)=>li.firstChild.setAttribute("aria-pressed",k===i));
-    cells.forEach((c,n)=>c.classList.toggle("on",f.clusters.includes(n)));
-    const dl=el("dl");[["Last modified",f.modified],["Size",f.size.toLocaleString("en-US")+" bytes"],["Disk blocks",f.clusters.join(", ")],["SHA-256",f.sha256||"Not available"]].forEach(([k,v])=>dl.append(el("dt",k),el("dd",v)));
-    $("detail").replaceChildren(el("h3",f.path),el("p",say(f)),dl)};
-  d.files.forEach((f,i)=>{const li=el("li"),b=el("button");b.type="button";b.append(el("span",f.path),el("span",f.really?"Not a photo":LABEL[f.state]));b.onclick=()=>show(i);li.append(b);$("files").append(li)});
-  show(Math.max(0,d.files.findIndex(f=>f.state==="recovered")));
-}).catch(()=>{$("note").textContent="The results didn't load. Refresh the page to try again."});
-</script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

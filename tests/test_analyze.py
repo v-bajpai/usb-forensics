@@ -54,6 +54,12 @@ class DamagedImageTests(unittest.TestCase):
         volume.fat = (0, 0, 3, 2) + volume.fat[4:]
         self.assertEqual(volume.chain(2), [2, 3])
 
+    def test_page_has_the_same_disk(self):
+        page = (Path(__file__).parent.parent / "docs" / "disk.bin").read_bytes()
+        image = build()
+        self.assertEqual(page, image[: len(page)])
+        self.assertFalse(any(image[len(page) :]))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -2,11 +2,13 @@
 
 A made-up case to practice digital forensics on: a USB stick found on a desk, a deleted client list, and a photo that isn't a photo.
 
-![The project page, showing the files on the USB and where they sit on the disk](docs/cover.jpg)
+![The project page, inviting you to investigate the raw bytes of a USB stick](docs/cover.jpg)
 
-[See the case page](https://v-bajpai.github.io/usb-forensics/)
+**[Play the case in your browser](https://v-bajpai.github.io/usb-forensics/)**. You get the USB's real bytes and six clues: find a deleted file, follow it onto the disk, spot the fake photo, and prove what was copied. No experience needed.
 
 ## What the evidence shows
+
+This section gives the case away, so play it first if you want to solve it yourself.
 
 1. **A client list was deleted, but its contents are still there.** `CLIENTS.CSV` was saved on September 14 at 18:41.
 2. **A photo is really a ZIP file.** `HOLIDAY.JPG` was saved six minutes later and holds a file called `client_list.csv`.
@@ -28,7 +30,7 @@ python3 make_image.py
 python3 analyze.py usb.img --recover recovered
 ```
 
-The first command builds the USB image. It's identical every time, so its hash should be:
+The first command builds the USB image, and `docs/disk.bin`, the start of the same image for the web page. It's identical every time, so its hash should be:
 
 ```text
 b4365ce564f0168bf093b3aa328dd044e99e6c99361a228d28196e6f6023cd4e
